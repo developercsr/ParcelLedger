@@ -1,0 +1,82 @@
+[
+  {
+    "event_id": "EV-FIX-01-DEL-25H",
+    "parcel_id": "P-FIX-001",
+    "kind": "DELIVERED",
+    "occurred_at": "2026-06-02T11:00:00Z",
+    "device_id": "DEV-FIX-01",
+    "metadata": { "worked_example": "batch_B_25h_late", "proof": "signature" }
+  },
+  {
+    "event_id": "EV-FIX-01-DEL-5H",
+    "parcel_id": "P-FIX-001",
+    "kind": "DELIVERED",
+    "occurred_at": "2026-06-01T15:00:00Z",
+    "device_id": "DEV-FIX-01-ALT",
+    "metadata": { "proof": "photo", "worked_example": "batch_D_earlier_5h_reversal" }
+  },
+  {
+    "event_id": "EV-FIX-07-EARLY-DL",
+    "parcel_id": "P-FIX-007",
+    "kind": "DELIVERED",
+    "occurred_at": "2026-06-01T15:00:00Z",
+    "device_id": "DEV-FIX-07-ALT",
+    "metadata": { "proof": "otp", "supersedes_tie": true }
+  },
+  {
+    "event_id": "EV-FIX-05-EARLY-DL",
+    "parcel_id": "P-FIX-005",
+    "kind": "DELIVERED",
+    "occurred_at": "2026-06-01T12:00:00Z",
+    "device_id": "DEV-FIX-05-ALT",
+    "metadata": { "proof": "signature", "full_reversal_2h": true }
+  },
+  {
+    "event_id": "EV-FIX-04-PK-LATE",
+    "parcel_id": "P-FIX-004",
+    "kind": "PICKED_UP",
+    "occurred_at": "2026-06-01T08:00:00Z",
+    "device_id": "DEV-FIX-04",
+    "metadata": { "late_arriving_pickup": true }
+  },
+  {
+    "event_id": "EV-FIX-08-DEL",
+    "parcel_id": "P-FIX-008",
+    "kind": "DELIVERED",
+    "occurred_at": "2026-06-02T14:00:00Z",
+    "device_id": "DEV-FIX-08",
+    "metadata": { "proof": "signature", "delay_note": "28h_late_25pct" }
+  },
+  {
+    "event_id": "EV-FIX-02-FAIL-HIST",
+    "parcel_id": "P-FIX-002",
+    "kind": "DELIVERY_FAILED",
+    "occurred_at": "2026-06-01T11:15:00Z",
+    "device_id": "DEV-FIX-02",
+    "metadata": { "attempt": 1, "arrived_late_in_batch3": true }
+  },
+  {
+    "event_id": "EV-FIX-03-FAIL-HIST",
+    "parcel_id": "P-FIX-003",
+    "kind": "DELIVERY_FAILED",
+    "occurred_at": "2026-06-01T11:30:00Z",
+    "device_id": "DEV-FIX-03",
+    "metadata": { "attempt": 1 }
+  },
+  {
+    "event_id": "EV-FIX-05-TR",
+    "parcel_id": "P-FIX-005",
+    "kind": "IN_TRANSIT",
+    "occurred_at": "2026-06-01T10:30:00Z",
+    "device_id": "DEV-FIX-05",
+    "metadata": { "hub": "DEL-SOUTH" }
+  },
+  {
+    "event_id": "EV-FIX-09-PK",
+    "parcel_id": "P-FIX-009",
+    "kind": "PICKED_UP",
+    "occurred_at": "2026-06-01T07:30:00Z",
+    "device_id": "DEV-FIX-09",
+    "metadata": { "fills_milestone": "picked_up" }
+  }
+]

@@ -1,0 +1,162 @@
+[
+  {
+    "event_id": "EV-FIX-01-FAIL",
+    "parcel_id": "P-FIX-001",
+    "kind": "DELIVERY_FAILED",
+    "occurred_at": "2026-06-01T11:00:00Z",
+    "device_id": "DEV-FIX-01",
+    "metadata": { "attempt": 1, "reason": "door_locked" }
+  },
+  {
+    "event_id": "EV-FIX-02-PK",
+    "parcel_id": "P-FIX-002",
+    "kind": "PICKED_UP",
+    "occurred_at": "2026-06-01T08:00:00Z",
+    "device_id": "DEV-FIX-02",
+    "metadata": { "hub": "BLR-NORTH", "geo": { "lat": 12.97, "lng": 77.59 } }
+  },
+  {
+    "event_id": "EV-FIX-02-TR",
+    "parcel_id": "P-FIX-002",
+    "kind": "IN_TRANSIT",
+    "occurred_at": "2026-06-01T10:00:00Z",
+    "device_id": "DEV-FIX-02",
+    "metadata": { "hub": "BLR-CENTRAL" }
+  },
+  {
+    "event_id": "EV-FIX-02-DL",
+    "parcel_id": "P-FIX-002",
+    "kind": "DELIVERED",
+    "occurred_at": "2026-06-01T12:00:00Z",
+    "device_id": "DEV-FIX-02",
+    "metadata": { "proof": "signature", "nested": { "bay": 4, "verified": true } }
+  },
+  {
+    "event_id": "EV-FIX-03-PK",
+    "parcel_id": "P-FIX-003",
+    "kind": "PICKED_UP",
+    "occurred_at": "2026-06-01T08:30:00Z",
+    "device_id": "DEV-FIX-03",
+    "metadata": { "hub": "BLR-EAST" }
+  },
+  {
+    "event_id": "EV-FIX-03-DL",
+    "parcel_id": "P-FIX-003",
+    "kind": "DELIVERED",
+    "occurred_at": "2026-06-01T12:00:01Z",
+    "device_id": "DEV-FIX-03",
+    "metadata": { "proof": "otp", "delay_note": "2h00m01s" }
+  },
+  {
+    "event_id": "EV-FIX-04-TR",
+    "parcel_id": "P-FIX-004",
+    "kind": "IN_TRANSIT",
+    "occurred_at": "2026-06-01T18:00:00Z",
+    "device_id": "DEV-FIX-04",
+    "metadata": { "hub": "MUM-HUB" }
+  },
+  {
+    "event_id": "EV-FIX-04-DL",
+    "parcel_id": "P-FIX-004",
+    "kind": "DELIVERED",
+    "occurred_at": "2026-06-02T10:00:00Z",
+    "device_id": "DEV-FIX-04",
+    "metadata": { "proof": "photo", "delay_note": "exact_24h" }
+  },
+  {
+    "event_id": "EV-FIX-05-PK",
+    "parcel_id": "P-FIX-005",
+    "kind": "PICKED_UP",
+    "occurred_at": "2026-06-01T09:00:00Z",
+    "device_id": "DEV-FIX-05",
+    "metadata": { "hub": "DEL-SOUTH" }
+  },
+  {
+    "event_id": "EV-FIX-05-DL",
+    "parcel_id": "P-FIX-005",
+    "kind": "DELIVERED",
+    "occurred_at": "2026-06-02T10:00:01Z",
+    "device_id": "DEV-FIX-05",
+    "metadata": { "proof": "signature", "delay_note": "24h00m01s" }
+  },
+  {
+    "event_id": "EV-FIX-06-DL",
+    "parcel_id": "P-FIX-006",
+    "kind": "DELIVERED",
+    "occurred_at": "2026-06-01T15:00:00Z",
+    "device_id": "DEV-FIX-06",
+    "metadata": { "proof": "otp", "rounding": "half_up_105_paise" }
+  },
+  {
+    "event_id": "EV-FIX-07-Z-TR",
+    "parcel_id": "P-FIX-007",
+    "kind": "IN_TRANSIT",
+    "occurred_at": "2026-06-01T20:00:00Z",
+    "device_id": "DEV-FIX-07",
+    "metadata": { "hub": "HYD-GATE" }
+  },
+  {
+    "event_id": "EV-FIX-07-B",
+    "parcel_id": "P-FIX-007",
+    "kind": "DELIVERED",
+    "occurred_at": "2026-06-02T11:00:00Z",
+    "device_id": "DEV-FIX-07B",
+    "metadata": { "proof": "signature", "tie_candidate": "B" }
+  },
+  {
+    "event_id": "EV-FIX-07-A",
+    "parcel_id": "P-FIX-007",
+    "kind": "DELIVERED",
+    "occurred_at": "2026-06-02T11:00:00Z",
+    "device_id": "DEV-FIX-07A",
+    "metadata": { "proof": "signature", "tie_candidate": "A_wins" }
+  },
+  {
+    "event_id": "EV-FIX-07-PK",
+    "parcel_id": "P-FIX-007",
+    "kind": "PICKED_UP",
+    "occurred_at": "2026-06-01T07:00:00Z",
+    "device_id": "DEV-FIX-07",
+    "metadata": { "out_of_order": true }
+  },
+  {
+    "event_id": "EV-FIX-08-PK",
+    "parcel_id": "P-FIX-008",
+    "kind": "PICKED_UP",
+    "occurred_at": "2026-06-01T09:00:00Z",
+    "device_id": "DEV-FIX-08",
+    "metadata": { "hub": "CHE-MAIN" }
+  },
+  {
+    "event_id": "EV-FIX-08-FAIL",
+    "parcel_id": "P-FIX-008",
+    "kind": "DELIVERY_FAILED",
+    "occurred_at": "2026-06-01T14:00:00Z",
+    "device_id": "DEV-FIX-08",
+    "metadata": { "attempt": 1, "reason": "recipient_unavailable" }
+  },
+  {
+    "event_id": "EV-FIX-08-TR",
+    "parcel_id": "P-FIX-008",
+    "kind": "IN_TRANSIT",
+    "occurred_at": "2026-06-01T19:00:00Z",
+    "device_id": "DEV-FIX-08",
+    "metadata": { "returning_to_hub": true }
+  },
+  {
+    "event_id": "EV-FIX-09-DL",
+    "parcel_id": "P-FIX-009",
+    "kind": "DELIVERED",
+    "occurred_at": "2026-06-01T09:30:00Z",
+    "device_id": "DEV-FIX-09",
+    "metadata": { "proof": "locker", "custom_nested": { "locker_id": 42, "temp_c": 24.5 } }
+  },
+  {
+    "event_id": "EV-FIX-09-LATEFAIL",
+    "parcel_id": "P-FIX-009",
+    "kind": "DELIVERY_FAILED",
+    "occurred_at": "2026-06-01T18:00:00Z",
+    "device_id": "DEV-FIX-09",
+    "metadata": { "note": "delayed_device_scan_must_not_reopen_delivery" }
+  }
+]

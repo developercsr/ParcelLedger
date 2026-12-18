@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Parcel Ledger — Tracking &amp; Late-Delivery Credits</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">PL</span>
+        <div>
+          <h1>Parcel Ledger</h1>
+          <p class="subtitle">JSON Batch Processing, Timeline Reconstruction &amp; Credit Ledger</p>
+        </div>
+      </div>
+
+      <div class="api-status-bar">
+        <label class="api-url-label" for="apiBaseInput">API</label>
+        <input id="apiBaseInput" type="url" value="http://127.0.0.1:8000/api/v1" spellcheck="false" />
+        <button id="checkHealthBtn" type="button" class="btn btn-secondary btn-sm">Ping</button>
+        <span id="healthBadge" class="badge badge-muted">Checking...</span>
+      </div>
+    </div>
+
+    <nav class="tabs" aria-label="Primary Views">
+      <button class="tab active" data-view="batches" type="button">Batch Monitor</button>
+      <button class="tab" data-view="parcels" type="button">Parcel Search</button>
+      <button class="tab" data-view="merchants" type="button">Merchant Report</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- ==================== VIEW 1: BATCH MONITOR (SINGLE UPLOAD & RESULTS) ==================== -->
+    <section id="view-batches" class="view active">
+      <div class="card">
+        <div class="card-header">
+          <h2>Upload JSON / JSONL Batch</h2>
+        </div>
+        <form id="uploadBatchForm" class="form-grid">
+          <div class="field field-wide">
+            <label for="batchFileInput">Batch File(s) (.json or .jsonl / .ndjson) — pick one-by-one, Ctrl-select, or drag &amp; drop</label>
+            <div id="uploadDropZone" class="upload-dropzone">
+              <input
+                id="batchFileInput"
+                type="file"
+                accept=".json,.jsonl,.ndjson,application/json"
+                multiple
+              />
+              <span class="hint">Selecting more files adds them to the list below</span>
+            </div>
+            <div id="selectedFilesList" class="file-chips hidden"></div>
+          </div>
+          <div class="field">
+            <label for="batchIdInput">Batch ID (optional)</label>
+            <input id="batchIdInput" type="text" placeholder="Auto-generated if blank" />
+          </div>
+          <div class="field field-actions">
+            <button id="clearFilesBtn" type="button" class="btn btn-secondary hidden">Clear Files</button>
+            <button id="uploadSubmitBtn" type="submit" class="btn btn-primary">Upload &amp; Process</button>
+          </div>
+        </form>
+        <div id="batchFormMsg" class="alert hidden"></div>
+      </div>
+
+      <div id="latestResultCard" class="card hidden">
+        <div class="card-header">
+          <div>
+            <h2>Processing Result — <span id="latestBatchIdTitle" class="mono"></span></h2>
+            <span id="latestResultSub" class="hint"></span>
+          </div>
+          <div class="header-actions" id="latestResultActions"></div>
+        </div>
+        <div class="kpi-grid" id="latestResultKpis"></div>
+        <div id="latestBreakdownRow" class="breakdown-row hidden"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Processed Batches</h2>
+          <div class="header-actions">
+            <button id="refreshBatchesBtn" type="button" class="btn btn-secondary btn-sm">Refresh</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Batch ID</th>
+                <th>Status</th>
+                <th>Progress</th>
+                <th class="num">Input Rows</th>
+                <th class="num">Accepted</th>
+                <th class="num">Duplicate</th>
+                <th class="num">Rejected</th>
+                <th class="num">Sum Check</th>
+                <th class="num">Elapsed</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="batchesTableBody">
+              <tr><td colspan="10" class="empty">Loading batches...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="batchErrorsCard" class="card hidden">
+        <div class="card-header">
+          <div>
+            <h2>Rejected Rows — <span id="errorsBatchTitle" class="mono"></span></h2>
+            <span id="errorsSummaryText" class="hint"></span>
+          </div>
+          <div class="header-actions">
+            <select id="errorReasonFilter">
+              <option value="">All reasons</option>
+              <option value="malformed_json">malformed_json</option>
+              <option value="invalid_record">invalid_record</option>
+              <option value="missing_field">missing_field</option>
+              <option value="invalid_field">invalid_field</option>
+              <option value="unsupported_scan_type">unsupported_scan_type</option>
+              <option value="invalid_timestamp">invalid_timestamp</option>
+              <option value="invalid_metadata">invalid_metadata</option>
+              <option value="unknown_parcel">unknown_parcel</option>
+              <option value="conflicting_event_id">conflicting_event_id</option>
+            </select>
+            <button id="closeErrorsBtn" type="button" class="btn btn-secondary btn-sm">Close</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>File</th>
+                <th class="num">Item #</th>
+                <th>Reason</th>
+                <th>Event ID</th>
+                <th>Parcel ID</th>
+                <th>Detail</th>
+              </tr>
+            </thead>
+            <tbody id="errorsTableBody"></tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <button id="errorsPrevBtn" type="button" class="btn btn-secondary btn-sm">Prev</button>
+          <span id="errorsPageInfo" class="hint"></span>
+          <button id="errorsNextBtn" type="button" class="btn btn-secondary btn-sm">Next</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: PARCEL SEARCH ==================== -->
+    <section id="view-parcels" class="view">
+      <div class="card">
+        <div class="card-header">
+          <h2>Look Up Parcel by ID</h2>
+          <span class="hint">Combines SQL shipment/credit state with ordered MongoDB scan timeline</span>
+        </div>
+        <form id="parcelSearchForm" class="search-row">
+          <input
+            id="parcelIdInput"
+            type="text"
+            placeholder="Enter parcel ID (e.g. P-000001 or P-1042)"
+            required
+          />
+          <button type="submit" class="btn btn-primary">Search</button>
+        </form>
+        <div id="parcelSearchMsg" class="alert hidden"></div>
+      </div>
+
+      <div id="parcelResultArea" class="hidden">
+        <div class="kpi-grid" id="parcelSummaryGrid"></div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Shipment Tracking Journey</h2>
+            <span id="journeySummaryHint" class="hint">Order Placed &rarr; Picked Up &rarr; In Transit &rarr; Delivery Attempt &rarr; Delivered</span>
+          </div>
+          <div id="parcelJourneyTrack" class="journey-track"></div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <h2>NoSQL Scan Timeline (Ordered)</h2>
+              <span id="timelineCountHint" class="hint"></span>
+            </div>
+            <div id="parcelTimelineList" class="timeline"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>SQL Credit Ledger History</h2>
+              <span id="ledgerCountHint" class="hint"></span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="num">ID</th>
+                    <th>Batch</th>
+                    <th>Delivery Event</th>
+                    <th class="num">Amount</th>
+                    <th>Created At</th>
+                  </tr>
+                </thead>
+                <tbody id="parcelLedgerBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: MERCHANT REPORT ==================== -->
+    <section id="view-merchants" class="view">
+      <div class="card">
+        <div class="card-header">
+          <h2>Merchant Credit Report</h2>
+          <span class="hint">Calculate positive credits, reversals &amp; net change for a specific merchant (optionally filtered by batch)</span>
+        </div>
+        <form id="merchantFilterForm" class="form-grid">
+          <div class="field">
+            <label for="filterMerchantId">Merchant ID</label>
+            <input id="filterMerchantId" type="text" placeholder="e.g. M-001" required />
+          </div>
+          <div class="field">
+            <label for="filterBatchId">Batch ID (optional)</label>
+            <input id="filterBatchId" type="text" placeholder="e.g. batch-... (blank = all)" />
+          </div>
+          <div class="field field-actions">
+            <button type="submit" class="btn btn-primary">Run Report</button>
+            <button id="clearMerchantFiltersBtn" type="button" class="btn btn-secondary">Clear</button>
+          </div>
+        </form>
+        <div id="merchantReportMsg" class="alert hidden"></div>
+      </div>
+
+      <div id="merchantKpiGrid" class="kpi-grid"></div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Ledger Entries (Click Parcel ID to Drill Down)</h2>
+          <span id="merchantTableHint" class="hint"></span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="num">Ledger ID</th>
+                <th>Parcel ID</th>
+                <th>Merchant</th>
+                <th>Batch</th>
+                <th>Delivery Event</th>
+                <th>Status</th>
+                <th class="num">Fee</th>
+                <th class="num">Entry Amount</th>
+                <th class="num">Parcel Net Credit</th>
+              </tr>
+            </thead>
+            <tbody id="merchantReportBody">
+              <tr><td colspan="9" class="empty">Enter a Merchant ID and click Run Report.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <button id="merchantPrevBtn" type="button" class="btn btn-secondary btn-sm">Prev</button>
+          <span id="merchantPageInfo" class="hint"></span>
+          <button id="merchantNextBtn" type="button" class="btn btn-secondary btn-sm">Next</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>

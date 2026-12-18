@@ -1,0 +1,74 @@
+[
+  {
+    "event_id": "EV-FIX-REJ-01",
+    "parcel_id": "P-FIX-002",
+    "kind": "PICKED_UP",
+    "device_id": "DEV-FIX-02",
+    "metadata": { "reason": "missing_occurred_at" }
+  },
+  {
+    "event_id": "EV-FIX-REJ-02",
+    "parcel_id": "P-FIX-002",
+    "kind": "IN_TRANSIT",
+    "occurred_at": "2026-06-01T11:00:00Z",
+    "device_id": "",
+    "metadata": { "reason": "empty_device_id" }
+  },
+  {
+    "event_id": "EV-FIX-REJ-03",
+    "parcel_id": "P-FIX-002",
+    "kind": "OUT_FOR_DELIVERY",
+    "occurred_at": "2026-06-01T11:00:00Z",
+    "device_id": "DEV-FIX-02",
+    "metadata": { "reason": "unsupported_kind" }
+  },
+  {
+    "event_id": "EV-FIX-REJ-04",
+    "parcel_id": "P-FIX-002",
+    "kind": "IN_TRANSIT",
+    "occurred_at": "2026-06-01T11:00:00.500Z",
+    "device_id": "DEV-FIX-02",
+    "metadata": { "reason": "subsecond_timestamp" }
+  },
+  {
+    "event_id": "EV-FIX-REJ-05",
+    "parcel_id": "P-FIX-002",
+    "kind": "IN_TRANSIT",
+    "occurred_at": "2026-06-01T11:00:00Z",
+    "device_id": "DEV-FIX-02",
+    "metadata": "invalid-metadata-string"
+  },
+  "invalid-non-object-array-element",
+  {
+    "event_id": "EV-FIX-REJ-07",
+    "parcel_id": "P-UNKNOWN-999",
+    "kind": "PICKED_UP",
+    "occurred_at": "2026-06-01T11:00:00Z",
+    "device_id": "DEV-FIX-99",
+    "metadata": { "reason": "unknown_parcel" }
+  },
+  {
+    "event_id": "EV-FIX-02-PK",
+    "parcel_id": "P-FIX-002",
+    "kind": "PICKED_UP",
+    "occurred_at": "2026-06-01T08:00:00Z",
+    "device_id": "DEV-TAMPERED",
+    "metadata": { "hub": "BLR-NORTH", "geo": { "lat": 12.97, "lng": 77.59 } }
+  },
+  {
+    "event_id": "EV-FIX-04-EXTRA-TR",
+    "parcel_id": "P-FIX-004",
+    "kind": "IN_TRANSIT",
+    "occurred_at": "2026-06-01T22:00:00Z",
+    "device_id": "DEV-FIX-04",
+    "metadata": { "valid_amid_rejections": true }
+  },
+  {
+    "event_id": "EV-FIX-04-EXTRA-TR",
+    "parcel_id": "P-FIX-004",
+    "kind": "IN_TRANSIT",
+    "occurred_at": "2026-06-01T23:00:00Z",
+    "device_id": "DEV-FIX-04",
+    "metadata": { "within_batch_conflict": true }
+  }
+]

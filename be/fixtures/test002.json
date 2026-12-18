@@ -1,0 +1,82 @@
+[
+  {
+    "event_id": "EV-FIX-02-PK",
+    "parcel_id": "P-FIX-002",
+    "kind": "PICKED_UP",
+    "occurred_at": "2026-06-01T08:00:00Z",
+    "device_id": "DEV-FIX-02",
+    "metadata": { "hub": "BLR-NORTH", "geo": { "lat": 12.97, "lng": 77.59 } }
+  },
+  {
+    "metadata": { "nested": { "verified": true, "bay": 4 }, "proof": "signature" },
+    "device_id": "DEV-FIX-02",
+    "occurred_at": "2026-06-01T12:00:00+00:00",
+    "kind": "DELIVERED",
+    "parcel_id": "P-FIX-002",
+    "event_id": "EV-FIX-02-DL"
+  },
+  {
+    "device_id": "DEV-FIX-03",
+    "kind": "DELIVERED",
+    "occurred_at": "2026-06-01T12:00:01Z",
+    "parcel_id": "P-FIX-003",
+    "event_id": "EV-FIX-03-DL",
+    "metadata": { "delay_note": "2h00m01s", "proof": "otp" }
+  },
+  {
+    "event_id": "EV-FIX-06-DL",
+    "parcel_id": "P-FIX-006",
+    "kind": "DELIVERED",
+    "occurred_at": "2026-06-01T15:00:00Z",
+    "device_id": "DEV-FIX-06",
+    "metadata": { "rounding": "half_up_105_paise", "proof": "otp" }
+  },
+  {
+    "event_id": "EV-FIX-01-DEL-25H",
+    "parcel_id": "P-FIX-001",
+    "kind": "DELIVERED",
+    "occurred_at": "2026-06-02T11:00:00Z",
+    "device_id": "DEV-FIX-01",
+    "metadata": { "proof": "signature", "worked_example": "batch_B_25h_late" }
+  },
+  {
+    "event_id": "EV-FIX-08-TR2",
+    "parcel_id": "P-FIX-008",
+    "kind": "IN_TRANSIT",
+    "occurred_at": "2026-06-02T06:00:00Z",
+    "device_id": "DEV-FIX-08",
+    "metadata": { "hop": 2 }
+  },
+  {
+    "metadata": { "hop": 2 },
+    "device_id": "DEV-FIX-08",
+    "occurred_at": "2026-06-02T06:00:00Z",
+    "kind": "IN_TRANSIT",
+    "parcel_id": "P-FIX-008",
+    "event_id": "EV-FIX-08-TR2"
+  },
+  {
+    "event_id": "EV-FIX-06-TR-POST",
+    "parcel_id": "P-FIX-006",
+    "kind": "IN_TRANSIT",
+    "occurred_at": "2026-06-02T08:00:00Z",
+    "device_id": "DEV-FIX-06",
+    "metadata": { "note": "post_delivery_scan_stays_in_timeline" }
+  },
+  {
+    "event_id": "EV-FIX-03-TR-POST",
+    "parcel_id": "P-FIX-003",
+    "kind": "IN_TRANSIT",
+    "occurred_at": "2026-06-02T09:00:00Z",
+    "device_id": "DEV-FIX-03",
+    "metadata": { "note": "late_transit_log" }
+  },
+  {
+    "event_id": "EV-FIX-09-TR2",
+    "parcel_id": "P-FIX-009",
+    "kind": "IN_TRANSIT",
+    "occurred_at": "2026-06-01T08:45:00Z",
+    "device_id": "DEV-FIX-09",
+    "metadata": { "fills_milestone": "in_transit" }
+  }
+]

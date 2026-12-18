@@ -1,0 +1,34 @@
+[
+  {
+    "event_id": "EV-FIX-01-DEL-2H",
+    "parcel_id": "P-FIX-001",
+    "kind": "DELIVERED",
+    "occurred_at": "2026-06-01T12:00:00Z",
+    "device_id": "DEV-FIX-01-SYNC",
+    "metadata": { "proof": "otp", "worked_example": "batch_E_exact_2h_full_reversal" }
+  },
+  {
+    "event_id": "EV-FIX-03-LATER-DEL",
+    "parcel_id": "P-FIX-003",
+    "kind": "DELIVERED",
+    "occurred_at": "2026-06-01T16:00:00Z",
+    "device_id": "DEV-FIX-03",
+    "metadata": { "note": "later_delivery_after_12_00_01_must_not_change_credit" }
+  },
+  {
+    "event_id": "EV-FIX-01-DEL-5H",
+    "parcel_id": "P-FIX-001",
+    "kind": "DELIVERED",
+    "occurred_at": "2026-06-01T15:00:00Z",
+    "device_id": "DEV-FIX-01-ALT",
+    "metadata": { "proof": "photo", "worked_example": "batch_D_earlier_5h_reversal" }
+  },
+  {
+    "event_id": "EV-FIX-01-DEL-2H",
+    "parcel_id": "P-FIX-001",
+    "kind": "DELIVERED",
+    "occurred_at": "2026-06-01T12:30:00Z",
+    "device_id": "DEV-FIX-01-SYNC",
+    "metadata": { "conflict_within_test005": true }
+  }
+]
