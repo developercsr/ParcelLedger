@@ -1,9 +1,11 @@
 """Tests for interrupted recovery, JSON/JSONL streaming formats, and merchant report validation."""
 
 import json
+import logging
 from dataclasses import asdict
 from pathlib import Path
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app.db.models import Batch
@@ -58,6 +60,7 @@ def test_interrupted_after_scans_stored_recovers_on_retry(
     processor._ingest_files(
         batch_id="batch-recover",
         files=files,
+        total_rows=total_rows,
         resume_file_idx=0,
         resume_line=0,
     )
@@ -148,4 +151,97 @@ def test_multi_file_upload_processes_all_files_in_order(api_client: TestClient) 
     parcel = api_client.get("/api/v1/parcels/P-FIX-003").json()
     assert parcel["timeline"][0]["filename"] == "a.jsonl"
     assert parcel["timeline"][0]["device_id"] == "DEV-1"
+
+
+def test_multiprocessing_triggered_above_chunk_size(
+    isolated_stores: tuple,
+    tmp_path: Path,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Rows <= chunk_size run normally; rows > chunk_size use multiprocessing cleanly."""
+    session_factory, nosql_store, _ = isolated_stores
+    caplog.set_level(logging.INFO, logger="parcel_ledger.processor")
+
+    # 12 rows > chunk_size=4 -> triggers 3 chunks in multiprocessing.Pool mode
+    rows = [
+        {
+            "event_id": f"EV-MP-{i:02d}",
+            "parcel_id": "P-FIX-003",
+            "kind": "IN_TRANSIT" if i < 10 else "DELIVERED",
+            "occurred_at": f"2026-06-01T{10 + (i % 10):02d}:00:00Z",
+            "device_id": "DEV-MP",
+            "metadata": {"idx": i},
+        }
+        for i in range(1, 11)
+    ]
+    # Add 1 duplicate (within batch) and 1 rejection (unknown parcel) -> total 12 rows
+    rows.append(dict(rows[0]))
+    rows.append(
+        {
+            "event_id": "EV-MP-BAD",
+            "parcel_id": "P-UNKNOWN-MP",
+            "kind": "PICKED_UP",
+            "occurred_at": "2026-06-01T10:00:00Z",
+            "device_id": "DEV-MP",
+            "metadata": {},
+        }
+    )
+
+    fpath = tmp_path / "mp_events.json"
+    fpath.write_text(json.dumps(rows), encoding="utf-8")
+    files, manifest_hash, total_rows = resolve_input_manifest(fpath)
+    assert total_rows == 12
+
+    with session_factory() as session:
+        session.add(
+            Batch(
+                batch_id="batch-mp",
+                submission_seq=1,
+                input_path=str(fpath),
+                manifest_hash=manifest_hash,
+                file_list_json=json.dumps([asdict(f) for f in files]),
+                status="PENDING",
+                total_rows=total_rows,
+            )
+        )
+        session.commit()
+
+    processor = BatchProcessor(
+        session_factory=session_factory,
+        nosql_store=nosql_store,
+        chunk_size=4,
+    )
+    res = processor.process_batch("batch-mp")
+    assert res.status == "COMPLETED"
+    assert res.total_rows == 12
+    assert res.accepted_count == 10
+    assert res.duplicate_count == 1
+    assert res.rejected_count == 1
+    assert any("batch_id=batch-mp mode=multiprocessing" in r.message for r in caplog.records)
+    caplog.clear()
+
+    # 3 small rows <= chunk_size=4 -> normal single-process path
+    small_path = tmp_path / "small_events.json"
+    small_path.write_text(json.dumps(rows[:3]), encoding="utf-8")
+    s_files, s_hash, s_rows = resolve_input_manifest(small_path)
+    with session_factory() as session:
+        session.add(
+            Batch(
+                batch_id="batch-small",
+                submission_seq=2,
+                input_path=str(small_path),
+                manifest_hash=s_hash,
+                file_list_json=json.dumps([asdict(f) for f in s_files]),
+                status="PENDING",
+                total_rows=s_rows,
+            )
+        )
+        session.commit()
+
+    res_small = processor.process_batch("batch-small")
+    assert res_small.status == "COMPLETED"
+    assert res_small.total_rows == 3
+    assert res_small.duplicate_count == 3  # All 3 already ingested by batch-mp
+    assert any("batch_id=batch-small mode=normal" in r.message for r in caplog.records)
+
 

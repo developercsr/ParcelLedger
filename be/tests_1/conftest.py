@@ -57,6 +57,25 @@ class InMemoryNoSQLScanStore:
         for doc, content_hash in items:
             self._docs.setdefault(doc.event_id, (doc, content_hash))
 
+    def put_scans_optimistic(
+        self, items: list[tuple[StoredScanDocument, bytes]]
+    ) -> dict[str, EventIndexEntry]:
+        """Insert non-colliding scans and return existing entries for colliding event_ids."""
+        collisions: dict[str, EventIndexEntry] = {}
+        for doc, content_hash in items:
+            existing = self._docs.get(doc.event_id)
+            if existing is None:
+                self._docs[doc.event_id] = (doc, content_hash)
+            else:
+                orig_doc, orig_hash = existing
+                collisions[doc.event_id] = EventIndexEntry(
+                    origin_line_number=orig_doc.line_number,
+                    content_hash=orig_hash,
+                    origin_batch_id=orig_doc.batch_id,
+                    origin_filename=orig_doc.filename,
+                )
+        return collisions
+
     def get_parcel_timeline(self, parcel_id: str) -> list[StoredScanDocument]:
         """Return ordered scan timeline for one parcel."""
         matching = [doc for doc, _ in self._docs.values() if doc.parcel_id == parcel_id]

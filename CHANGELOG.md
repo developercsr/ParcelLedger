@@ -3,10 +3,11 @@
 <details open>
 <summary><strong>Menu &amp; Navigation</strong></summary>
 
-- [v1.0 (`APP_VERSION=0.1.0`) — 2026-12-18](#v10-app_version010--2026-12-18)
+- [v2.0 (`APP_VERSION=0.2.0`) — 2026-12-19](#v20-app_version020--2026-12-19)
   - [Added](#added)
   - [Changed](#changed)
-  - [Known Issues](#known-issues)
+  - [Performance](#performance)
+- [v1.0 (`APP_VERSION=0.1.0`) — 2026-12-18](#v10-app_version010--2026-12-18)
 - [Benchmark](./benchmark.md)
 - [Results &amp; Observations](./results_and_observations.md)
 - [Data Model](./data_model.md)
@@ -15,6 +16,26 @@
 - [Project README](./README.md)
 
 </details>
+
+---
+
+## v2.0 (`APP_VERSION=0.2.0`) — 2026-12-19
+
+### Added
+- **Conditional `multiprocessing.Pool` Ingestion (`be/app/services/processor.py`)**: Uses Python's standard `multiprocessing.get_context("spawn").Pool` when `total_rows > chunk_size` (2–4 workers bounded by `workers * 2` in-flight chunks) while keeping smaller batches (`total_rows <= chunk_size`) in normal single-process execution.
+- **Optimistic MongoDB Bulk Writes (`be/app/db/nosql.py`)**: Added `put_scans_optimistic()` to insert unique-in-chunk scan documents directly via `insert_many(..., ordered=False, bypass_document_validation=True)` and fetch `get_event_entries_batch()` only for colliding `_id`s on `BulkWriteError` (code `11000`).
+- **PostgreSQL Bulk SQL Helpers (`be/app/db/sql.py`)**: Added `in_str_filter` (`= ANY` array probes), `set_local_async_commit` (`SET LOCAL synchronous_commit = off` on intermediate checkpoints), and `bulk_update_shipments` (`UPDATE shipments ... FROM unnest(...)`).
+- **Per-Batch Bounded SQL Caches (`be/app/services/processor.py`)**: Cached `known_valid_parcels`, `known_invalid_parcels`, and `recorded_affected_parcels` (`MAX_PARCEL_CACHE_SIZE = 250_000`) within each batch run.
+- **Tests & Documentation**: Added `test_multiprocessing_triggered_above_chunk_size` in `be/tests_1/test_recovery_and_formats.py` (`15 passed`), `InMemoryNoSQLScanStore.put_scans_optimistic` in `be/tests_1/conftest.py`, benchmark comparison screenshot ([`assets/v2_benchmark_comparison.jpg`](./assets/v2_benchmark_comparison.jpg)), and [`DB_Optimizations_Report.pdf`](./DB_Optimizations_Report.pdf).
+
+### Changed
+- **MongoDB Storage & Timeline Reads (`be/app/db/nosql.py`)**: Stored `content_hash` as raw 32-byte BSON binary (`bytes`, backward-compatible with legacy hex strings), enabled `WriteConcern(w=1, j=False)`, and replaced server-side `$in` multi-key `.sort(...)` in `get_parcel_timelines_batch` with cursor `batch_size(10000)` + per-parcel Python sorting.
+- **Credit Reconciliation (`be/app/services/processor.py`)**: Merged `prev_sums` and `already_posted` `credit_ledger` queries into a single aggregate query and skipped unchanged `shipments` rows before `bulk_update_shipments`.
+- **Frontend Header (`fe/index.html`, `fe/app.js`, `fe/styles.css`)**: Removed the editable `API` URL input bar from the shared header across all tabs while keeping `http://127.0.0.1:8000/api/v1` configured in `app.js`.
+- **Version Bump**: Updated `APP_VERSION` / `app_version` from `0.1.0` (`v1.0`) to `0.2.0` (`v2.0`) in `be/.env`, `be/.env.example`, `be/app/config.py`, and docs.
+
+### Performance
+- Reduced `1,000,000`-row JSON/JSONL batch processing time to **`89.62s`** (`~11,158 rows/s`, ~33% of prior `~270s` / ~39.5% of the `226.70s` unoptimized baseline — down from `226.70s` unoptimized and `174.51s` multiprocessing-only).
 
 ---
 

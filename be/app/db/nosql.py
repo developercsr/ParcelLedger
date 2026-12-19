@@ -5,7 +5,7 @@ import json
 from dataclasses import dataclass
 from typing import Any
 
-from pymongo import ASCENDING, IndexModel, MongoClient
+from pymongo import ASCENDING, IndexModel, MongoClient, WriteConcern
 from pymongo.errors import BulkWriteError
 
 
@@ -91,7 +91,9 @@ class NoSQLScanStore:
             serverSelectionTimeoutMS=5000,
         )
         self.db = self.client[db_name]
-        self.scans = self.db[collection_name]
+        self.scans = self.db.get_collection(
+            collection_name, write_concern=WriteConcern(w=1, j=False)
+        )
         self.ensure_indexes()
 
     def ensure_indexes(self) -> None:
@@ -123,7 +125,7 @@ class NoSQLScanStore:
             "occurred_at_epoch": doc.occurred_at_epoch,
             "device_id": doc.device_id,
             "metadata": doc.metadata,
-            "content_hash": content_hash.hex(),
+            "content_hash": content_hash,
             "batch_id": doc.batch_id,
             "filename": doc.filename,
             "line_number": doc.line_number,
@@ -136,12 +138,18 @@ class NoSQLScanStore:
         cursor = self.scans.find(
             {"_id": {"$in": event_ids}},
             {"content_hash": 1, "batch_id": 1, "filename": 1, "line_number": 1},
-        )
+        ).batch_size(5000)
         result: dict[str, EventIndexEntry] = {}
         for raw in cursor:
+            raw_hash = raw["content_hash"]
+            content_hash = (
+                bytes(raw_hash)
+                if isinstance(raw_hash, (bytes, bytearray, memoryview))
+                else bytes.fromhex(raw_hash)
+            )
             result[raw["_id"]] = EventIndexEntry(
                 origin_line_number=int(raw["line_number"]),
-                content_hash=bytes.fromhex(raw["content_hash"]),
+                content_hash=content_hash,
                 origin_batch_id=raw["batch_id"],
                 origin_filename=raw["filename"],
             )
@@ -153,13 +161,38 @@ class NoSQLScanStore:
             return
         docs = [self._to_mongo_doc(doc, content_hash) for doc, content_hash in items]
         try:
-            self.scans.insert_many(docs, ordered=False)
+            self.scans.insert_many(docs, ordered=False, bypass_document_validation=True)
         except BulkWriteError as exc:
             non_dup = [
                 err for err in exc.details.get("writeErrors", []) if err.get("code") != 11000
             ]
             if non_dup:
                 raise
+
+    def put_scans_optimistic(
+        self, items: list[tuple[StoredScanDocument, bytes]]
+    ) -> dict[str, EventIndexEntry]:
+        """Optimistically insert unique-in-chunk scans; fetch existing metadata only on _id collisions."""
+        if not items:
+            return {}
+        docs = [self._to_mongo_doc(doc, content_hash) for doc, content_hash in items]
+        try:
+            self.scans.insert_many(docs, ordered=False, bypass_document_validation=True)
+            return {}
+        except BulkWriteError as exc:
+            collided_ids: list[str] = []
+            missing_index = False
+            for err in exc.details.get("writeErrors", []):
+                if err.get("code") != 11000:
+                    raise
+                idx = err.get("index")
+                if isinstance(idx, int) and 0 <= idx < len(docs):
+                    collided_ids.append(docs[idx]["_id"])
+                else:
+                    missing_index = True
+            if missing_index:
+                return self.get_event_entries_batch([d["_id"] for d in docs])
+            return self.get_event_entries_batch(collided_ids)
 
     def get_parcel_timeline(self, parcel_id: str) -> list[StoredScanDocument]:
         """Fetch all accepted scans for a parcel ordered by (occurred_at_epoch, event_id)."""
@@ -179,16 +212,13 @@ class NoSQLScanStore:
         cursor = self.scans.find(
             {"parcel_id": {"$in": parcel_ids}},
             {"_id": 0, "content_hash": 0},
-        ).sort(
-            [
-                ("parcel_id", ASCENDING),
-                ("occurred_at_epoch", ASCENDING),
-                ("event_id", ASCENDING),
-            ]
-        )
+        ).batch_size(10000)
         for raw in cursor:
             doc = _doc_to_stored(raw)
             results[doc.parcel_id].append(doc)
+        for docs in results.values():
+            if len(docs) > 1:
+                docs.sort(key=lambda d: (d.occurred_at_epoch, d.event_id))
         return results
 
     def stats(self) -> dict[str, Any]:

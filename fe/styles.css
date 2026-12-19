@@ -86,18 +86,6 @@ body {
   flex-wrap: wrap;
 }
 
-.api-url-label {
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--muted);
-}
-
-.api-status-bar input {
-  width: 245px;
-  padding: 6px 10px;
-  font-size: 0.84rem;
-}
-
 .tabs {
   max-width: 1240px;
   margin: 0 auto;

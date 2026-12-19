@@ -1,6 +1,6 @@
-# Parcel Ledger — User Manual (`v1.0`)
+# Parcel Ledger — User Manual (`v2.0`)
 
-- **Version**: `v1.0` (`APP_VERSION=0.1.0`, `2026-12-18`)
+- **Version**: `v2.0` (`APP_VERSION=0.2.0`, `2026-12-19`)
 
 <details open>
 <summary><strong>Menu &amp; Navigation</strong></summary>
@@ -62,7 +62,7 @@ copy .env.example .env
 
 ```env
 APP_NAME="Parcel Ledger API"
-APP_VERSION="0.1.0"
+APP_VERSION="0.2.0"
 DEBUG=false
 API_V1_PREFIX="/api/v1"
 

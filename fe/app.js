@@ -11,10 +11,12 @@
     merchantLimit: 25,
   };
 
+  const API_BASE_URL = "http://127.0.0.1:8000/api/v1";
+
   const $ = (id) => document.getElementById(id);
 
   function apiBase() {
-    return $("apiBaseInput").value.trim().replace(/\/+$/, "");
+    return API_BASE_URL;
   }
 
   function escapeHtml(value) {

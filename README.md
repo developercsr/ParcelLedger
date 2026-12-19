@@ -24,8 +24,8 @@ Full-stack parcel tracking and late-delivery merchant credit system built with *
 - [**Data Model**](./data_model.md) — PostgreSQL ER diagram, MongoDB `scans` schema, store ownership, and recovery flow
 - [**Testing Manual**](./testing_manual.md) — Step-by-step instructions to run `tests_1` and `tests_2`
 - [**Results & Observations**](./results_and_observations.md) — Observed timings and outcomes for `tests_1` and `tests_2`
-- [**Benchmark Summary**](./benchmark.md) — Performance environment, speed-relevant architecture, and timings (`v1.0`)
-- [**Changelog**](./CHANGELOG.md) — Full `v1.0` feature list, API endpoints, database schema, tooling, and known issues
+- [**Benchmark Summary**](./benchmark.md) — Performance environment, speed-relevant architecture, and `v1.0` / `v2.0` timings
+- [**Changelog**](./CHANGELOG.md) — Full `v2.0` & `v1.0` feature lists, API endpoints, database schema, tooling, and known issues
 - [**Fixture Test Details**](./be/fixtures/TEST_RESULTS.md) — Exact per-batch counts and parcel/ledger expectations for `test001.json`–`test005.json`
 
 ## Project Structure

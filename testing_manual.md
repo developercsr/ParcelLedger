@@ -39,7 +39,7 @@ Runs completely offline using isolated SQLite + `InMemoryNoSQLScanStore` across 
 ```powershell
 pytest tests_1
 ```
-- **Expected summary**: `14 passed` (see timings and breakdown in [`results_and_observations.md`](./results_and_observations.md#1-tests_1--isolated-unit--fixture-suite)).
+- **Expected summary**: `15 passed` (see timings and breakdown in [`results_and_observations.md`](./results_and_observations.md#1-tests_1--isolated-unit--fixture-suite)).
 - **Manual fixture uploads**: Upload `be/fixtures/test001.json` → `test005.json` in **Batch Monitor** and verify outputs against [`be/fixtures/TEST_RESULTS.md`](./be/fixtures/TEST_RESULTS.md).
 
 ---
